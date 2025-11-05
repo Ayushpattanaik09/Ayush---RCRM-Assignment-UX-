@@ -1,0 +1,626 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Ayush - RCRM Assignment (UX) — Company Profile</title>
+  <style>
+    :root{
+      --bg:#f6f7fb;
+      --card:#ffffff;
+      --muted:#6b7280;
+      --accent:#0f6ff0;
+      --accent-600:#0856c7;
+      --success:#16a34a;
+      --danger:#dc2626;
+      --shadow: 0 6px 18px rgba(16,24,40,0.06);
+      --radius:12px;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    }
+
+    *{box-sizing:border-box}
+    html,body{height:100%; margin:0; background:var(--bg); color:#0f172a; -webkit-font-smoothing:antialiased}
+    a{color:inherit}
+    button{font:inherit}
+
+    .container{max-width:1200px; margin:28px auto; padding:20px; display:grid; grid-template-columns: 320px 1fr; gap:20px;}
+    @media (max-width:900px){ .container{grid-template-columns:1fr; padding:12px} .left-col{order:2} .main{order:1} }
+
+    .topbar{display:flex; align-items:center; gap:12px; margin-bottom:8px}
+    .crumb{font-size:13px; color:var(--muted)}
+    .company-header{display:flex; justify-content:space-between; align-items:center; gap:16px; margin-bottom:18px}
+    .title-group{display:flex; gap:14px; align-items:center}
+    .logo{
+      width:56px; height:56px; border-radius:10px; display:flex; align-items:center; justify-content:center; font-weight:700; color:white;
+      background:linear-gradient(135deg,#0f6ff0 0%, #6c5ce7 100%);
+      box-shadow: var(--shadow);
+      flex-shrink:0;
+    }
+    .company-title h1{margin:0;font-size:20px;letter-spacing:-0.2px}
+    .company-title p{margin:2px 0 0; color:var(--muted); font-size:13px}
+
+    .actions{display:flex; gap:10px; align-items:center}
+    .btn{background:var(--card); border:1px solid #e6e9f0; padding:8px 12px; border-radius:8px; cursor:pointer; box-shadow:none}
+    .btn.primary{background:linear-gradient(180deg,var(--accent) 0%, var(--accent-600) 100%); color:white; border:0}
+    .btn.ghost{background:transparent}
+    .pill{background:#eef2ff;color:var(--accent-600); padding:6px 10px; border-radius:999px; font-weight:600; font-size:13px}
+
+    .card{background:var(--card); border-radius:var(--radius); padding:16px; box-shadow:var(--shadow)}
+    .left-col .meta-row{display:flex; gap:10px; margin-bottom:12px; align-items:center}
+    .meta-item{font-size:13px;color:var(--muted)}
+    .contact-list{margin-top:8px; display:flex; flex-direction:column; gap:8px}
+    .contact-item{display:flex; gap:10px; align-items:center}
+    .contact-thumb{width:38px;height:38px;border-radius:8px;background:#e6eefc;color:var(--accent-600);display:flex;align-items:center;justify-content:center;font-weight:600}
+    .small{font-size:13px;color:var(--muted)}
+
+    .tabs{display:flex; gap:6px; margin-bottom:12px; align-items:center; flex-wrap:wrap}
+    .tab{padding:8px 12px;border-radius:10px;background:transparent;border:1px solid transparent;cursor:pointer;font-weight:600;color:var(--muted)}
+    .tab.active{background:linear-gradient(90deg,#eef8ff, #f5faff); color:var(--accent-600); border-color:#e6f0ff}
+
+    .search-row{display:flex; justify-content:space-between; gap:12px; margin-bottom:12px; align-items:center}
+    .search{display:flex; gap:8px; align-items:center; background:#f2f5fb; padding:8px 10px; border-radius:10px; min-width:260px}
+    .search input{border:0;background:transparent; outline:none; font-size:14px}
+    .filter{display:flex; gap:8px; align-items:center}
+
+    .list{display:flex; flex-direction:column; gap:10px}
+    .job{display:flex; justify-content:space-between; gap:12px; padding:12px; border-radius:10px; border:1px solid #eef2f9; background:linear-gradient(180deg,#ffffff,#fcfeff)}
+    .job-left{display:flex; gap:12px; align-items:center}
+    .job-title{font-weight:700}
+    .job-meta{color:var(--muted); font-size:13px}
+    .tag{padding:6px 8px;border-radius:8px;font-weight:700;font-size:12px}
+    .tag.open{background:#eefdf3;color:var(--success);border:1px solid rgba(22,163,74,0.08)}
+    .tag.closed{background:#fff4f4;color:var(--danger);border:1px solid rgba(220,38,38,0.08)}
+
+    .activity{padding:12px;border-radius:10px;border:1px solid #eef2f9;background:var(--card); display:flex; gap:10px; align-items:flex-start}
+    .activity .dot{width:10px;height:10px;border-radius:50%;background:#cfd8e8;margin-top:6px}
+
+    .modal-backdrop{position:fixed; inset:0; background:rgba(2,6,23,0.45); display:flex; align-items:center; justify-content:center; z-index:40}
+    .modal{width:100%; max-width:680px; background:var(--card); padding:18px; border-radius:12px; box-shadow:0 12px 40px rgba(2,6,23,0.32)}
+    .modal h3{margin:0 0 6px}
+    .form-row{display:flex; gap:10px; margin-bottom:10px}
+    .form-row .col{flex:1}
+    input,textarea,select{width:100%; padding:10px;border-radius:8px; border:1px solid #e6e9f0; font-size:14px; outline:none}
+    textarea{min-height:90px; resize:vertical}
+
+    .muted{color:var(--muted)}
+    .right-actions{display:flex; gap:8px; align-items:center}
+    .empty{padding:18px;border-radius:10px;background:#fff;border:1px dashed #e9eefc;color:var(--muted)}
+    .kbd{background:#eef2ff;color:var(--accent-600);padding:4px 8px;border-radius:6px;font-weight:700;font-size:12px}
+    .search-count{font-size:13px;color:var(--muted)}
+    footer.attribution{margin-top:12px;font-size:12px;color:var(--muted)}
+  </style>
+</head>
+<body>
+  <div class="container" role="main" aria-labelledby="company-heading">
+    <aside class="left-col">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px">
+          <div>
+            <div style="display:flex;gap:12px;align-items:center">
+              <div class="logo" aria-hidden="true">AY</div>
+              <div>
+                <div style="font-weight:700">Ayush - RCRM Assignment (UX)</div>
+                <div class="small muted">Client • Bengaluru, India</div>
+              </div>
+            </div>
+            <div style="margin-top:10px" class="small muted">Website: <a href="https://example.com" target="_blank">example.com</a></div>
+          </div>
+          <div style="text-align:right">
+            <div class="pill" title="Company Type">Client</div>
+            <div style="margin-top:8px" class="small muted">Source: Referral</div>
+          </div>
+        </div>
+
+        <hr style="border:none;border-top:1px solid #eef2f9;margin:14px 0">
+
+        <div>
+          <div style="display:flex; justify-content:space-between; align-items:center">
+            <strong>Primary Contacts</strong>
+            <button class="btn" id="add-contact-btn" aria-haspopup="dialog">+ Add</button>
+          </div>
+          <div class="contact-list" id="left-contacts" aria-live="polite">
+          </div>
+        </div>
+
+        <hr style="border:none;border-top:1px solid #eef2f9;margin:14px 0">
+
+        <div>
+          <strong>Quick Info</strong>
+          <div style="margin-top:8px;font-size:14px">
+            <div><span class="muted">Phone:</span> +91 99999 99999</div>
+            <div><span class="muted">Open Roles:</span> <strong id="open-count">3</strong></div>
+            <div><span class="muted">Last Activity:</span> <span id="last-activity">Oct 31, 2025</span></div>
+          </div>
+        </div>
+
+        <hr style="border:none;border-top:1px solid #eef2f9;margin:14px 0">
+
+        <div>
+          <strong>Notes</strong>
+          <div class="small muted" id="company-notes" style="margin-top:8px">Key account. Prefers weekly syncs. Hiring for backend, frontend & product roles.</div>
+        </div>
+
+        <footer class="attribution">Profile quick-actions: keyboard shortcut <span class="kbd">L</span> to Log Call</footer>
+      </div>
+    </aside>
+
+    <section class="main">
+      <div class="topbar">
+        <div class="crumb">Companies / Ayush - RCRM Assignment (UX)</div>
+      </div>
+
+      <div class="company-header card" role="region" aria-label="Company header">
+        <div class="title-group">
+          <div class="logo" style="width:64px;height:64px;">AY</div>
+          <div class="company-title">
+            <h1 id="company-heading">Ayush - RCRM Assignment (UX)</h1>
+            <p class="muted">Bengaluru, India • Client • example.com</p>
+          </div>
+        </div>
+
+        <div class="actions">
+          <div class="right-actions">
+            <button class="btn" id="view-history-btn" title="View history">History</button>
+            <button class="btn" id="open-activity-today-btn" title="Add activity">+ Activity</button>
+            <button class="btn primary" id="add-job-btn">+ Add Job</button>
+            <button class="btn primary" id="log-call-btn" style="background:#12b981">Log Call</button>
+          </div>
+        </div>
+      </div>
+
+      <div style="margin-top:14px;">
+        <div class="tabs" role="tablist" aria-label="Company sections" id="tabs">
+          <button class="tab active" role="tab" data-tab="jobs" aria-selected="true">Jobs</button>
+          <button class="tab" role="tab" data-tab="contacts">Contacts</button>
+          <button class="tab" role="tab" data-tab="candidates">Candidates</button>
+          <button class="tab" role="tab" data-tab="activities">Activities</button>
+          <button class="tab" role="tab" data-tab="history">History</button>
+        </div>
+
+        <div class="card" style="margin-top:12px;">
+          <div class="search-row">
+            <div style="display:flex;align-items:center;gap:12px;">
+              <div class="search" role="search" aria-label="Search list">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden><path d="M21 21l-4.35-4.35" stroke="#6b7280" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="11" cy="11" r="6" stroke="#6b7280" stroke-width="1.5"/></svg>
+                <input id="global-search" placeholder="Search jobs, contacts, candidates..." aria-label="Search" />
+              </div>
+              <div class="search-count" id="result-count">Showing 0 results</div>
+            </div>
+
+            <div class="filter">
+              <select id="status-filter" aria-label="Filter by status">
+                <option value="">All statuses</option>
+                <option value="Open">Open</option>
+                <option value="Closed">Closed</option>
+              </select>
+              <button class="btn" id="export-btn">Export</button>
+            </div>
+          </div>
+
+          <div id="tab-content">
+            <div id="jobs" class="panel">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+                <div style="display:flex;gap:8px;align-items:center">
+                  <strong>Open Jobs</strong>
+                  <div class="muted" id="open-jobs-sub">— 3 active</div>
+                </div>
+                <div class="muted">Quick actions: <button class="btn" id="quick-add-candidate">+ Candidate</button></div>
+              </div>
+
+              <div class="list" id="jobs-list" aria-live="polite">
+              </div>
+            </div>
+
+            <div id="contacts" class="panel" style="display:none">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+                <strong>All Contacts</strong>
+                <div class="muted">Use <span class="kbd">C</span> to create contact</div>
+              </div>
+              <div id="contacts-list" class="list">
+              </div>
+            </div>
+
+            <div id="candidates" class="panel" style="display:none">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+                <strong>Candidates linked to this company</strong>
+              </div>
+              <div id="candidates-list" class="list">
+              </div>
+            </div>
+
+            <div id="activities" class="panel" style="display:none">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+                <strong>Recent Activities</strong>
+                <div class="muted">Filter by type</div>
+              </div>
+              <div id="activities-list">
+              </div>
+            </div>
+
+            <div id="history" class="panel" style="display:none">
+              <div class="empty">Full activity history and audit trail will appear here. Use the History button to open a full timeline view.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </section>
+  </div>
+
+  <div id="modal-root" aria-live="polite"></div>
+
+  <script>
+    const company = {
+      id: 'co_ayush_ux',
+      name: 'Ayush - RCRM Assignment (UX)',
+      website: 'https://example.com',
+      phone: '+91 99999 99999',
+      location: 'Bengaluru, India',
+      notes: 'Key account. Prefers weekly syncs. Hiring for backend, frontend & product roles.'
+    };
+
+    const contacts = [
+      {id:'c1', name:'Ravi Kumar', title:'Hiring Manager', email:'ravi.kumar@example.com', phone:'+91 98100 11111'},
+      {id:'c2', name:'Meera Singh', title:'HR Lead', email:'meera.singh@example.com', phone:'+91 98200 22222'}
+    ];
+
+    const jobs = [
+      {id:'j1', title:'Senior Backend Engineer', status:'Open', posted:'2025-10-10', openings:2, lead:'Ravi Kumar'},
+      {id:'j2', title:'Frontend Engineer', status:'Open', posted:'2025-09-15', openings:1, lead:'Meera Singh'},
+      {id:'j3', title:'Product Manager', status:'Closed', posted:'2025-07-22', openings:0, lead:'Ravi Kumar'}
+    ];
+
+    const candidates = [
+      {id:'cand1', name:'Aisha Patel', appliedFor:'Senior Backend Engineer', stage:'Phone Screen'},
+      {id:'cand2', name:'Karan Verma', appliedFor:'Frontend Engineer', stage:'Onsite'},
+    ];
+
+    const activities = [
+      {id:'a1', type:'Call', title:'Intro call with Ravi', date:'2025-10-31', by:'Ayush'},
+      {id:'a2', type:'Email', title:'Shared JD for Backend', date:'2025-10-25', by:'Ayush'}
+    ];
+
+    function el(tag, attrs={}, children=[]){
+      const e = document.createElement(tag);
+      for(const k in attrs){
+        if(k.startsWith('on') && typeof attrs[k]==='function') e.addEventListener(k.substring(2), attrs[k]);
+        else if(k==='html') e.innerHTML=attrs[k];
+        else e.setAttribute(k, attrs[k]);
+      }
+      (Array.isArray(children)?children:[children]).flat().forEach(c=>{
+        if(c==null) return;
+        if(typeof c==='string') e.appendChild(document.createTextNode(c));
+        else e.appendChild(c);
+      });
+      return e;
+    }
+
+    function renderLeftContacts(){
+      const container = document.getElementById('left-contacts');
+      container.innerHTML='';
+      contacts.forEach(ct=>{
+        const item = el('div',{class:'contact-item'},[
+          el('div',{class:'contact-thumb'}, ct.name.split(' ').map(s=>s[0]).slice(0,2).join('').toUpperCase()),
+          el('div',{}, [
+            el('div',{style:'font-weight:700'}, ct.name),
+            el('div',{class:'small muted'}, ct.title + ' • ' + ct.phone)
+          ]),
+          el('div',{style:'margin-left:auto; display:flex; gap:8px; align-items:center'}, [
+            el('button',{class:'btn', onclick:()=>openContactCard(ct.id)}, 'View')
+          ])
+        ]);
+        container.appendChild(item);
+      });
+    }
+
+    function renderJobs(filterText='', statusFilter=''){
+      const list = document.getElementById('jobs-list');
+      list.innerHTML='';
+      let filtered = jobs.filter(j=>{
+        const text = (j.title + ' ' + j.lead + ' ' + j.status).toLowerCase();
+        return (!statusFilter || j.status===statusFilter) && (!filterText || text.includes(filterText.toLowerCase()));
+      });
+      document.getElementById('result-count').textContent = `Showing ${filtered.length} results`;
+      document.getElementById('open-jobs-sub').textContent = `— ${jobs.filter(j=>j.status==='Open').length} active`;
+
+      if(filtered.length===0){
+        list.appendChild(el('div',{class:'empty'}, 'No jobs match your search.'));
+        return;
+      }
+      filtered.forEach(j=>{
+        const left = el('div',{class:'job-left'}, [
+          el('div',{style:'width:48px;height:48px;border-radius:8px;background:#eef6ff;color:var(--accent-600);display:flex;align-items:center;justify-content:center;font-weight:700'}, j.title.split(' ').map(s=>s[0]).slice(0,2).join('')),
+          el('div',{}, [
+            el('div',{class:'job-title'}, j.title),
+            el('div',{class:'job-meta muted'}, `${j.openings} openings • Lead: ${j.lead} • Posted ${j.posted}`)
+          ])
+        ]);
+        const right = el('div',{}, [
+          el('div',{class:'tag ' + (j.status==='Open'?'open':'closed')}, j.status),
+          el('div',{style:'margin-top:8px;display:flex;gap:8px;'}, [
+            el('button',{class:'btn', onclick:()=>openJob(j.id)}, 'Open'),
+            el('button',{class:'btn', onclick:()=>quickCopyJob(j.id)}, 'Copy')
+          ])
+        ]);
+
+        const jobEl = el('div',{class:'job'}, [left,right]);
+        list.appendChild(jobEl);
+      });
+    }
+
+    function renderContacts(){
+      const list = document.getElementById('contacts-list');
+      list.innerHTML='';
+      contacts.forEach(ct=>{
+        const node = el('div',{class:'job'}, [
+          el('div',{}, [ el('div',{class:'job-title'}, ct.name), el('div',{class:'job-meta muted'}, ct.title + ' • ' + ct.email) ]),
+          el('div',{}, [ el('button',{class:'btn', onclick:()=>openContactCard(ct.id)}, 'Edit'), el('button',{class:'btn', onclick:()=>deleteContact(ct.id)}, 'Delete') ])
+        ]);
+        list.appendChild(node);
+      });
+    }
+
+    function renderCandidates(){
+      const list = document.getElementById('candidates-list');
+      list.innerHTML='';
+      if(candidates.length===0){ list.innerHTML='<div class="empty">No candidates linked yet</div>'; return; }
+      candidates.forEach(c=>{
+        list.appendChild(el('div',{class:'job'}, [
+          el('div',{}, [ el('div',{class:'job-title'}, c.name), el('div',{class:'job-meta muted'}, c.appliedFor + ' • ' + c.stage) ]),
+          el('div',{}, [ el('button',{class:'btn'}, 'View') ])
+        ]));
+      });
+    }
+
+    function renderActivities(){
+      const list = document.getElementById('activities-list');
+      list.innerHTML='';
+      activities.forEach(a=>{
+        const node = el('div',{class:'activity'}, [
+          el('div',{class:'dot'}),
+          el('div',{}, [
+            el('div',{style:'font-weight:700'}, a.title),
+            el('div',{class:'muted small'}, `${a.type} • ${a.date} • by ${a.by}`)
+          ])
+        ]);
+        list.appendChild(node);
+      });
+    }
+
+    function openModal(contentEl){
+      const root = document.getElementById('modal-root');
+      root.innerHTML = '';
+      const backdrop = el('div',{class:'modal-backdrop', role:'dialog', 'aria-modal':'true'});
+      backdrop.addEventListener('click', (e)=>{ if(e.target===backdrop) closeModal(); });
+      const modal = el('div',{class:'modal'}, [
+        contentEl
+      ]);
+      backdrop.appendChild(modal);
+      root.appendChild(backdrop);
+      setTimeout(()=> {
+        const input = modal.querySelector('input, textarea, select, button');
+        if(input) input.focus();
+      },50);
+    }
+    function closeModal(){
+      document.getElementById('modal-root').innerHTML='';
+    }
+
+    function openLogCallModal(prefill={}){
+      const form = el('div',{}, [
+        el('h3',{}, 'Log Call'),
+        el('div',{class:'small muted'}, 'Quickly note call details and follow-up.'),
+        el('div',{class:'form-row'}, [
+          el('div',{class:'col'}, el('input',{placeholder:'Contact name', value:prefill.contact||''})),
+          el('div',{class:'col'}, el('input',{placeholder:'Phone / Email', value:prefill.contactInfo||''}))
+        ]),
+        el('div',{class:'form-row'}, [
+          el('div',{class:'col'}, el('select',{}, [el('option',{value:''}, 'Call type'), el('option',{value:'Intro'}, 'Intro'), el('option',{value:'Follow-up'}, 'Follow-up')])),
+          el('div',{class:'col'}, el('input',{placeholder:'Duration (mins)'}))
+        ]),
+        el('div',{}, el('textarea',{placeholder:'Notes from call...'})),
+        el('div',{style:'display:flex;justify-content:flex-end;gap:8px;margin-top:12px'}, [
+          el('button',{class:'btn', onclick:()=>{ closeModal(); }}, 'Cancel'),
+          el('button',{class:'btn primary', onclick:()=>{  alert('Call logged (mock)'); closeModal(); addActivity({type:'Call', title:'Manual call log', date:(new Date()).toISOString().slice(0,10), by:'You'}); }}, 'Save')
+        ])
+      ]);
+      openModal(form);
+    }
+
+    function openAddJobModal(prefill={}){
+      const form = el('div',{}, [
+        el('h3',{}, 'Add Job'),
+        el('div',{class:'small muted'}, 'Create a job quickly for this company.'),
+        el('div',{class:'form-row'}, [
+          el('div',{class:'col'}, el('input',{placeholder:'Job Title', id:'new-job-title'})),
+          el('div',{class:'col'}, el('input',{placeholder:'Hiring Lead', id:'new-job-lead'}))
+        ]),
+        el('div',{class:'form-row'}, [
+          el('div',{class:'col'}, el('select',{id:'new-job-status'}, [el('option',{value:'Open'}, 'Open'), el('option',{value:'Closed'}, 'Closed')])),
+          el('div',{class:'col'}, el('input',{placeholder:'Number of openings', id:'new-job-openings', type:'number', value:1}))
+        ]),
+        el('div',{style:'display:flex;justify-content:flex-end;gap:8px;margin-top:12px'}, [
+          el('button',{class:'btn', onclick:()=>closeModal()}, 'Cancel'),
+          el('button',{class:'btn primary', onclick:()=>{ 
+            const title = document.getElementById('new-job-title').value.trim();
+            if(!title){ alert('Title required'); return; }
+            const lead = document.getElementById('new-job-lead').value.trim() || 'Unassigned';
+            const status = document.getElementById('new-job-status').value;
+            const openings = Number(document.getElementById('new-job-openings').value) || 1;
+            const id = 'j' + (Math.random().toString(36).slice(2,8));
+            jobs.unshift({id,title,status,posted:(new Date()).toISOString().slice(0,10),openings,lead});
+            renderJobs(document.getElementById('global-search').value, document.getElementById('status-filter').value);
+            document.getElementById('open-count').textContent = jobs.filter(j=>j.status==='Open').length;
+            closeModal();
+          }}, 'Create Job')
+        ])
+      ]);
+      openModal(form);
+    }
+
+    function openAddContactModal(prefill={}){
+      const form = el('div',{}, [
+        el('h3',{}, 'Add Contact'),
+        el('div',{class:'small muted'}, 'Add a company contact.'),
+        el('div',{class:'form-row'}, [
+          el('div',{class:'col'}, el('input',{placeholder:'Full name', id:'new-contact-name'})),
+          el('div',{class:'col'}, el('input',{placeholder:'Job title', id:'new-contact-title'}))
+        ]),
+        el('div',{class:'form-row'}, [
+          el('div',{class:'col'}, el('input',{placeholder:'Email', id:'new-contact-email'})),
+          el('div',{class:'col'}, el('input',{placeholder:'Phone', id:'new-contact-phone'}))
+        ]),
+        el('div',{style:'display:flex;justify-content:flex-end;gap:8px;margin-top:12px'}, [
+          el('button',{class:'btn', onclick:()=>closeModal()}, 'Cancel'),
+          el('button',{class:'btn primary', onclick:()=>{ 
+            const name = document.getElementById('new-contact-name').value.trim();
+            if(!name){ alert('Name required'); return; }
+            const id = 'c' + (Math.random().toString(36).slice(2,8));
+            const ct = {
+              id,
+              name,
+              title: document.getElementById('new-contact-title').value.trim(),
+              email: document.getElementById('new-contact-email').value.trim(),
+              phone: document.getElementById('new-contact-phone').value.trim()
+            };
+            contacts.unshift(ct);
+            renderLeftContacts(); renderContacts();
+            closeModal();
+          }}, 'Add Contact')
+        ])
+      ]);
+      openModal(form);
+    }
+
+    function openContactCard(contactId){
+      const contact = contacts.find(c=>c.id===contactId);
+      const content = el('div',{}, [
+        el('h3',{}, contact.name),
+        el('div',{class:'small muted'}, contact.title || ''),
+        el('div',{style:'margin-top:10px'}, [
+          el('div',{}, 'Email: ' + (contact.email || '—')),
+          el('div',{}, 'Phone: ' + (contact.phone || '—'))
+        ]),
+        el('div',{style:'display:flex;justify-content:flex-end;gap:8px;margin-top:12px'}, [
+          el('button',{class:'btn', onclick:()=>{ closeModal(); }}, 'Close'),
+          el('button',{class:'btn primary', onclick:()=>{ alert('Open contact edit (mock)'); }}, 'Edit')
+        ])
+      ]);
+      openModal(content);
+    }
+
+    function openJob(jobId){
+      const j = jobs.find(x=>x.id===jobId); 
+      const content = el('div',{}, [
+        el('h3',{}, j.title),
+        el('div',{class:'small muted'}, `${j.status} • ${j.openings} openings • Posted ${j.posted}`),
+        el('div',{style:'margin-top:12px'}, [
+          el('div',{}, 'Lead: ' + (j.lead || '—')),
+          el('div',{}, 'Description: This is a mock job description. Replace with real content.')
+        ]),
+        el('div',{style:'display:flex;justify-content:flex-end;gap:8px;margin-top:12px'}, [
+          el('button',{class:'btn', onclick:()=>closeModal()}, 'Close'),
+          el('button',{class:'btn primary', onclick:()=>{ alert('Open job in full editor (mock)'); }}, 'Edit Job')
+        ])
+      ]);
+      openModal(content);
+    }
+
+    function quickCopyJob(jobId){
+      const j = jobs.find(x=>x.id===jobId);
+      const newJob = {...j, id:'j'+(Math.random().toString(36).slice(2,8)), title: j.title + ' (Copy)', posted:(new Date()).toISOString().slice(0,10)};
+      jobs.unshift(newJob);
+      renderJobs(document.getElementById('global-search').value, document.getElementById('status-filter').value);
+      alert('Job duplicated (mock).');
+    }
+
+    function deleteContact(id){
+      if(!confirm('Delete contact?')) return;
+      const idx = contacts.findIndex(c=>c.id===id);
+      if(idx>=0) contacts.splice(idx,1);
+      renderLeftContacts(); renderContacts();
+    }
+
+    function addActivity(a){
+      activities.unshift(a);
+      renderActivities();
+      document.getElementById('last-activity').textContent = a.date;
+    }
+
+    document.getElementById('tabs').addEventListener('click', (e)=>{
+      if(!e.target.matches('[data-tab]')) return;
+      const tab = e.target.getAttribute('data-tab');
+      document.querySelectorAll('.tab').forEach(t=>{ t.classList.toggle('active', t.getAttribute('data-tab')===tab); t.setAttribute('aria-selected', t.getAttribute('data-tab')===tab); });
+      document.querySelectorAll('.panel').forEach(p=> p.style.display = (p.id===tab ? '' : 'none'));
+      onSearchChange();
+    });
+
+    document.getElementById('global-search').addEventListener('input', onSearchChange);
+    document.getElementById('status-filter').addEventListener('change', onSearchChange);
+    function onSearchChange(){
+      const q = document.getElementById('global-search').value.trim();
+      const status = document.getElementById('status-filter').value;
+      const activeTab = document.querySelector('.tab.active').getAttribute('data-tab');
+      if(activeTab==='jobs') renderJobs(q, status);
+      else if(activeTab==='contacts') renderContacts();
+      else if(activeTab==='candidates') renderCandidates();
+      else if(activeTab==='activities') renderActivities();
+    }
+
+    document.getElementById('log-call-btn').addEventListener('click', ()=>openLogCallModal());
+    document.getElementById('add-job-btn').addEventListener('click', ()=>openAddJobModal());
+    document.getElementById('add-contact-btn').addEventListener('click', ()=>openAddContactModal());
+    document.getElementById('open-activity-today-btn').addEventListener('click', ()=>openLogCallModal({contact:'',contactInfo:''}));
+    document.getElementById('view-history-btn').addEventListener('click', ()=>{ document.querySelector('[data-tab="history"]').click(); });
+
+    document.getElementById('quick-add-candidate').addEventListener('click', ()=>{
+      const content = el('div',{}, [
+        el('h3',{}, 'Add Candidate'),
+        el('div',{class:'small muted'}, 'Quick create candidate and link to a job.'),
+        el('div',{class:'form-row'}, [
+          el('div',{class:'col'}, el('input',{placeholder:'Candidate name', id:'new-cand-name'})),
+          el('div',{class:'col'}, el('input',{placeholder:'Applied for', id:'new-cand-job'}))
+        ]),
+        el('div',{style:'display:flex;justify-content:flex-end;gap:8px;margin-top:12px'}, [
+          el('button',{class:'btn', onclick:()=>closeModal()}, 'Cancel'),
+          el('button',{class:'btn primary', onclick:()=>{ 
+            const name = document.getElementById('new-cand-name').value.trim();
+            const job = document.getElementById('new-cand-job').value.trim();
+            if(!name){ alert('Name required'); return; }
+            candidates.unshift({id:'cand'+(Math.random().toString(36).slice(2,6)), name, appliedFor:job || 'Unassigned', stage:'Applied'});
+            renderCandidates(); closeModal();
+          }}, 'Create')
+        ])
+      ]);
+      openModal(content);
+    });
+
+    document.addEventListener('keydown',(e)=>{
+      if(e.key.toLowerCase()==='l' && !e.metaKey && !e.ctrlKey){ 
+        e.preventDefault(); openLogCallModal();
+      }
+      if(e.key.toLowerCase()==='c'){
+        if(document.activeElement.tagName!=='INPUT' && document.activeElement.tagName!=='TEXTAREA'){ openAddContactModal(); }
+      }
+    });
+
+    function init(){
+      renderLeftContacts();
+      renderJobs();
+      renderContacts();
+      renderCandidates();
+      renderActivities();
+      document.getElementById('open-count').textContent = jobs.filter(j=>j.status==='Open').length;
+      document.getElementById('company-notes').textContent = company.notes;
+      document.getElementById('result-count').textContent = 'Showing ' + jobs.length + ' results';
+    }
+    init();
+
+    document.getElementById('export-btn').addEventListener('click', ()=>{
+      const activeTab = document.querySelector('.tab.active').getAttribute('data-tab');
+      alert('Exporting ' + activeTab + ' (mock). In a real app this would download a CSV or open export options.');
+    });
+
+  </script>
+</body>
+</html>
